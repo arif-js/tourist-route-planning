@@ -6,7 +6,7 @@ import {
   Marker,
   StandaloneSearchBox,
 } from "@react-google-maps/api";
-import { Box, Button, TextField } from "@mui/material";
+import { Box, Button, CircularProgress, TextField } from "@mui/material";
 import MenuItem from "@mui/material/MenuItem";
 import FormControl from "@mui/material/FormControl";
 import Select from "@mui/material/Select";
@@ -33,7 +33,7 @@ function MapComponent(props) {
   const [showSearchedPlaceInfoWindow, setShowSearchedPlaceInfoWindow] =
     useState(false);
 
-  const [radius, setRadius] = React.useState(100);
+  const [radius, setRadius] = React.useState(400);
   const [selectedPlace, setSelectedPlace] = React.useState({
     title: 'Museums',
     type: 'museum',
@@ -41,7 +41,9 @@ function MapComponent(props) {
     suitability: 'both',
   });
   const [circle, setCircle] = React.useState(null);
+  const [tempSearchedPlace, setTempSearchedPlace] = React.useState(null);
   const [searchedPlace, setSearchedPlace] = React.useState(null);
+  const [loading, setLoading] = React.useState(false);
 
   const [searchBox, setSearchBox] = React.useState(null);
   const [text, setText] = React.useState("");
@@ -65,19 +67,23 @@ function MapComponent(props) {
   const onPlacesChanged = () => {
     let places = searchBox.getPlaces();
     setText(`${places[0].name}, ${places[0].formatted_address}`);
-    setSearchedPlace({
+    setTempSearchedPlace({
       lat: places[0].geometry.location.lat(),
       lng: places[0].geometry.location.lng(),
     });
   };
 
   function performSearch() {
+    setLoading(true);
     setMarkers([]);
     setShowInfoWindow({});
     if (circle) circle.setMap(null);
 
+    setSearchedPlace({ ...tempSearchedPlace });
+    const location = tempSearchedPlace;
+
     const placesService = new google.maps.places.PlacesService(map);
-    const centerLocation = new google.maps.LatLng(searchedPlace.lat, searchedPlace.lng);
+    const centerLocation = new google.maps.LatLng(location.lat, location.lng);
     const request = {
       location: centerLocation,
       radius: radius,
@@ -97,7 +103,7 @@ function MapComponent(props) {
       fillColor: "blue",
       fillOpacity: 0.2,
       map: map,
-      center: { lat: searchedPlace.lat, lng: searchedPlace.lng },
+      center: { lat: location.lat, lng: location.lng },
       radius: radius, 
     });
     setCircle(newCircle);
@@ -137,6 +143,9 @@ function MapComponent(props) {
             pagination.nextPage(); // Fetch the next page of results
           } else if (m.length > 0) {
             setMarkers([...m]); // Update markers with the combined data
+            setLoading(false);
+          } else {
+            setLoading(false);
           }
         }
 
@@ -158,6 +167,7 @@ function MapComponent(props) {
     setText("");
     setRadius(100);
     setSearchedPlace(null);
+    setTempSearchedPlace(null);
     map.setCenter(new google.maps.LatLng(mapCenter));
     map.setZoom(4);
   };
@@ -235,7 +245,7 @@ function MapComponent(props) {
         </FormControl>
         <Button
           size="small"
-          disabled={searchedPlace === null}
+          disabled={tempSearchedPlace === null}
           onClick={performSearch}
           variant="contained"
         >
@@ -247,6 +257,9 @@ function MapComponent(props) {
         </Button>
       </Box>
 
+      {loading && <Box m={3} display={"flex"} justifyContent={"center"} gap={"10px"} alignItems={"center"}>
+        <i>Searching for places...</i><CircularProgress size={30} /> 
+        </Box>}
       <GoogleMap
         mapContainerStyle={containerStyle}
         center={mapCenter}
@@ -278,6 +291,7 @@ function MapComponent(props) {
         )}
 
         {markers.map((marker) => {
+          console.log(marker)
           return (
             <Marker
               position={{
@@ -292,10 +306,12 @@ function MapComponent(props) {
             >
               {showInfoWindow[marker.place_id] && (
                 <InfoWindow
-                  position={searchedPlace}
-                  onCloseClick={() => setShowInfoWindow({})}
+                  position={{
+                    lat: marker.geometry.location.lat(),
+                    lng: marker.geometry.location.lng(),
+                  }}
                 >
-                  <MarkerInfoWindow marker={marker} />
+                  <MarkerInfoWindow marker={marker} closeWindow={() => setShowInfoWindow({})} />
                 </InfoWindow>
               )}
             </Marker>

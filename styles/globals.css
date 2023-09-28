@@ -34,4 +34,9 @@ img {
 .pageTitle {
   font-size: 2rem;
   font-weight: 500;
+  color: #279EFF;
+}
+
+button.gm-ui-hover-effect {
+  visibility: hidden;
 }

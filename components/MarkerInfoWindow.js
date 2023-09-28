@@ -1,8 +1,9 @@
-import { Typography } from "@mui/material";
+import { Box, IconButton, Typography } from "@mui/material";
 import Image from "next/image";
 import React from "react";
 import styled from "styled-components";
 import { placeTypes } from "../config/placeTypes";
+import CloseIcon from '@mui/icons-material/Close';
 
 const InfoWindowContainer = styled.div`
   padding: 8px;
@@ -19,13 +20,14 @@ const Title = styled(Typography)`
   font-weight: bold;
   margin: 5px 0;
   line-height: 23px;
+  color: #0C356A;
 `;
 
 const Rating = styled(Typography)`
-  color: orange;
+  color: #279EFF
 `;
 
-const MarkerInfoWindow = ({ marker }) => {
+const MarkerInfoWindow = ({ marker, closeWindow }) => {
   let lcUrl = undefined;
 
   if (marker.photos) {
@@ -49,16 +51,19 @@ const MarkerInfoWindow = ({ marker }) => {
   return (
     <InfoWindowContainer>
       {lcUrl && <InfoWindowImage src={lcUrl} width={300} height={200} />}
-      <Title variant="h6">{marker.name}</Title>
+      <Box display={"flex"} justifyContent={"space-between"}>
+        <Title variant="h6">{marker.name}</Title>
+        <IconButton onClick={closeWindow}><CloseIcon /></IconButton>
+      </Box>
       <Rating variant="body1">
-        Rating: {marker.rating || "Not Found"}{" "}
+        <b>Rating</b>: {marker.rating || "Not Found"}{" "}
         {marker.user_ratings_total ? `(${marker.user_ratings_total})` : ""}
       </Rating>
       <Typography variant="body1">
-        Address: {marker.formatted_address}
+        <b>Address</b>: {marker.formatted_address}
       </Typography>
       <Typography variant="body1">
-        Suitability:{" "}
+        <b>Suitability</b>:{" "}
         {suitability === "both"
           ? "ADULTS and CHILDREN"
           : suitability.toUpperCase()}
