@@ -1,0 +1,311 @@
+import React, { useEffect, useState } from "react";
+import {
+  GoogleMap,
+  useJsApiLoader,
+  InfoWindow,
+  Marker,
+  StandaloneSearchBox,
+} from "@react-google-maps/api";
+import { Box, Button, TextField } from "@mui/material";
+import MenuItem from "@mui/material/MenuItem";
+import FormControl from "@mui/material/FormControl";
+import Select from "@mui/material/Select";
+import InputLabel from "@mui/material/InputLabel";
+import MarkerInfoWindow from "./MarkerInfoWindow";
+import { placeTypes } from "../config/placeTypes";
+
+const containerStyle = {
+  width: "100%",
+  height: "700px",
+};
+
+const mapCenter = {
+  lat: 39.3999,
+  lng: 8.2245,
+};
+const mapZoom = 4;
+
+function MapComponent(props) {
+  const [map, setMap] = React.useState(null);
+  const [markers, setMarkers] = React.useState([]);
+
+  const [showInfoWindow, setShowInfoWindow] = useState({});
+  const [showSearchedPlaceInfoWindow, setShowSearchedPlaceInfoWindow] =
+    useState(false);
+
+  const [radius, setRadius] = React.useState(100);
+  const [selectedPlace, setSelectedPlace] = React.useState({
+    title: 'Museums',
+    type: 'museum',
+    searchKey: 'museum',
+    suitability: 'both',
+  });
+  const [circle, setCircle] = React.useState(null);
+  const [searchedPlace, setSearchedPlace] = React.useState(null);
+
+  const [searchBox, setSearchBox] = React.useState(null);
+  const [text, setText] = React.useState("");
+  const onSearchBoxLoad = (ref) => setSearchBox(ref);
+
+  const { isLoaded } = useJsApiLoader({
+    id: "google-map-script",
+    googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAP_API_KEY,
+    libraries: ["places", "geometry"],
+  });
+
+  const onLoad = React.useCallback(function callback(map) {
+    map.setCenter(new google.maps.LatLng(mapCenter));
+    setMap(map);
+  }, []);
+
+  const onUnmount = React.useCallback(function callback(map) {
+    setMap(null);
+  }, []);
+
+  const onPlacesChanged = () => {
+    let places = searchBox.getPlaces();
+    setText(`${places[0].name}, ${places[0].formatted_address}`);
+    setSearchedPlace({
+      lat: places[0].geometry.location.lat(),
+      lng: places[0].geometry.location.lng(),
+    });
+  };
+
+  function performSearch() {
+    setMarkers([]);
+    setShowInfoWindow({});
+    if (circle) circle.setMap(null);
+
+    const placesService = new google.maps.places.PlacesService(map);
+    const centerLocation = new google.maps.LatLng(searchedPlace.lat, searchedPlace.lng);
+    const request = {
+      location: centerLocation,
+      radius: radius,
+      query: selectedPlace.searchKey,
+      type: selectedPlace.type, 
+      fields: ['place_id', 'name']
+    };
+
+    const totalPlacesFound = 0;
+    const initialMarkers = [];
+    fetchPlacesAndDetails(request, placesService, centerLocation, totalPlacesFound, initialMarkers, setMarkers);
+
+    const newCircle = new google.maps.Circle({
+      strokeColor: "blue",
+      strokeOpacity: 0.8,
+      strokeWeight: 2,
+      fillColor: "blue",
+      fillOpacity: 0.2,
+      map: map,
+      center: { lat: searchedPlace.lat, lng: searchedPlace.lng },
+      radius: radius, 
+    });
+    setCircle(newCircle);
+
+    const circleBounds = newCircle.getBounds();
+
+    // Fit the map to the bounds of the circle
+    map.fitBounds(circleBounds);
+  }
+
+  function fetchPlacesAndDetails(request, placesService, centerLocation, totalPlacesFound, markers, setMarkers) {
+    placesService.textSearch(request, (results, status, pagination) => {
+      if (status === google.maps.places.PlacesServiceStatus.OK) {
+        const m = [...markers]; // Copy the existing markers array
+        
+        async function fetchDetails(index) {
+          if (index < results.length) {
+            const distance = google.maps.geometry.spherical.computeDistanceBetween(results[index].geometry.location, centerLocation);
+
+            if (distance < request.radius && !results[index]?.permanently_closed) {
+              const placeDetailsRequest = {
+                placeId: results[index].place_id,
+                fields: ['name', 'formatted_address', 'rating', 'user_ratings_total', 'photos']
+              };
+              placesService.getDetails(placeDetailsRequest, (placeDetails, status) => {
+                if (status === google.maps.places.PlacesServiceStatus.OK) {
+                  const finalPlaceDetails = { ...results[index], ...placeDetails };
+                  m.push(finalPlaceDetails);
+                  totalPlacesFound++;
+                  fetchDetails(index + 1);
+                }
+              });
+            } else {
+              fetchDetails(index + 1);
+            }
+          } else if (pagination.hasNextPage) {
+            pagination.nextPage(); // Fetch the next page of results
+          } else if (m.length > 0) {
+            setMarkers([...m]); // Update markers with the combined data
+          }
+        }
+
+        fetchDetails(0); 
+      } else {
+        console.error("Error in nearby search:", status);
+      }
+    });
+  }
+
+  const onSearchedPlaceMarkerClick = () => setShowSearchedPlaceInfoWindow(true);
+  const onSearchedPlaceInfoWindowClose = () =>
+    setShowSearchedPlaceInfoWindow(false);
+
+  const reset = () => {
+    if (circle) circle.setMap(null);
+    setMarkers([]);
+    setShowInfoWindow([]);
+    setText("");
+    setRadius(100);
+    setSearchedPlace(null);
+    map.setCenter(new google.maps.LatLng(mapCenter));
+    map.setZoom(4);
+  };
+
+  return isLoaded ? (
+    <>
+      <Box
+        display={"flex"}
+        justifyContent={"center"}
+        flexWrap={"wrap"}
+        gap={"15px"}
+        mb={"20px"}
+        border={"1px solid #ddd"}
+        borderRadius={"5px"}
+        padding={"10px"}
+      >
+        <StandaloneSearchBox
+          onLoad={onSearchBoxLoad}
+          onPlacesChanged={onPlacesChanged}
+        >
+          <TextField
+            size="small"
+            id="outlined-basic"
+            label="Search Place"
+            variant="outlined"
+            type="text"
+            placeholder="Place"
+            value={text}
+            sx={{ minWidth: "250px" }}
+            onChange={(e) => setText(e.target.value)}
+          />
+        </StandaloneSearchBox>
+        <FormControl sx={{ minWidth: "200px" }}>
+          <InputLabel id="type-select-label">Type</InputLabel>
+          <Select
+            size="small"
+            labelId="type-select-label"
+            id="type-select"
+            value={selectedPlace.title}
+            label="Type"
+            sx={{ minWidth: "250px" }}
+            onChange={(e) => {
+              const foundPlace = placeTypes.find(p => p.title === e.target.value);
+              setSelectedPlace(foundPlace);
+            }}
+          >
+            {placeTypes.map((type) => {
+              return (
+                <MenuItem key={type.title} value={type.title}>
+                  {type.title}
+                </MenuItem>
+              );
+            })}
+          </Select>
+        </FormControl>
+        <FormControl sx={{ minWidth: "200px" }}>
+          <InputLabel id="radius-select-label">Radius</InputLabel>
+          <Select
+            size="small"
+            labelId="radius-select-label"
+            id="radius-select"
+            value={radius.toString()}
+            label="Radius"
+            sx={{ minWidth: "250px" }}
+            onChange={(e) => setRadius(parseInt(e.target.value))}
+          >
+            {[400, 800, 1200, 1600, 2000, 2400, 2800].map((mile) => {
+              return (
+                <MenuItem key={mile} value={mile}>
+                  {mile} meters
+                </MenuItem>
+              );
+            })}
+          </Select>
+        </FormControl>
+        <Button
+          size="small"
+          disabled={searchedPlace === null}
+          onClick={performSearch}
+          variant="contained"
+        >
+          Search
+        </Button>
+
+        <Button size="small" onClick={reset} color="error">
+          Reset
+        </Button>
+      </Box>
+
+      <GoogleMap
+        mapContainerStyle={containerStyle}
+        center={mapCenter}
+        zoom={mapZoom}
+        onLoad={onLoad}
+        onUnmount={onUnmount}
+      >
+        {searchedPlace && (
+          <Marker
+            position={searchedPlace}
+            icon={{
+              url: "/center-icon.png",
+              scaledSize: new window.google.maps.Size(30, 30),
+            }}
+            onClick={onSearchedPlaceMarkerClick}
+          >
+            {showSearchedPlaceInfoWindow && (
+              <InfoWindow
+                position={searchedPlace}
+                onCloseClick={() => onSearchedPlaceInfoWindowClose()}
+              >
+                <div>
+                    <i>Your Searched Place: </i> 
+                    <b sx={{ display: "block", margin: "5px 0" }}>{text}</b>
+                </div>
+              </InfoWindow>
+            )}
+          </Marker>
+        )}
+
+        {markers.map((marker) => {
+          return (
+            <Marker
+              position={{
+                lat: marker.geometry.location.lat(),
+                lng: marker.geometry.location.lng(),
+              }}
+              key={marker.place_id}
+              onClick={() => setShowInfoWindow({ [marker.place_id]: true })}
+              icon={{
+                scaledSize: new window.google.maps.Size(30, 30),
+              }}
+            >
+              {showInfoWindow[marker.place_id] && (
+                <InfoWindow
+                  position={searchedPlace}
+                  onCloseClick={() => setShowInfoWindow({})}
+                >
+                  <MarkerInfoWindow marker={marker} />
+                </InfoWindow>
+              )}
+            </Marker>
+          );
+        })}
+      </GoogleMap>
+    </>
+  ) : (
+    <></>
+  );
+}
+
+export default React.memo(MapComponent);
