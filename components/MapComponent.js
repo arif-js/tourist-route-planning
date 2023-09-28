@@ -261,10 +261,9 @@ function MapComponent(props) {
         <i>Searching for places...</i><CircularProgress size={30} /> 
         </Box>}
 
-
       {!loading && searchedPlace && markers.length === 0 && (
         <Box m={3} display={"flex"} justifyContent={"center"} gap={"10px"} alignItems={"center"}>
-          <Alert sx={{ width: "500px" }}  severity="error">Oops, we couldn't find any places that match your search criteria. Please try adjusting your search or explore nearby places.</Alert>
+          <Alert severity="error">Oops, we couldn't find any places that match your search criteria. Please try adjusting your search or explore nearby places.</Alert>
         </Box>
       )}
       <GoogleMap
