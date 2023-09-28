@@ -6,7 +6,7 @@ import {
   Marker,
   StandaloneSearchBox,
 } from "@react-google-maps/api";
-import { Box, Button, CircularProgress, TextField } from "@mui/material";
+import { Alert, Box, Button, CircularProgress, TextField } from "@mui/material";
 import MenuItem from "@mui/material/MenuItem";
 import FormControl from "@mui/material/FormControl";
 import Select from "@mui/material/Select";
@@ -260,6 +260,13 @@ function MapComponent(props) {
       {loading && <Box m={3} display={"flex"} justifyContent={"center"} gap={"10px"} alignItems={"center"}>
         <i>Searching for places...</i><CircularProgress size={30} /> 
         </Box>}
+
+
+      {!loading && searchedPlace && markers.length === 0 && (
+        <Box m={3} display={"flex"} justifyContent={"center"} gap={"10px"} alignItems={"center"}>
+          <Alert sx={{ width: "500px" }}  severity="error">Oops, we couldn't find any places that match your search criteria. Please try adjusting your search or explore nearby places.</Alert>
+        </Box>
+      )}
       <GoogleMap
         mapContainerStyle={containerStyle}
         center={mapCenter}
