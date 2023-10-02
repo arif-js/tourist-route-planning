@@ -79,6 +79,9 @@ const StyledSelectField = styled(Select, {
   '&:hover .MuiOutlinedInput-notchedOutline': {
     borderColor: p.customColor,
   },
+  "& .MuiSvgIcon-root": {
+    color: p.customColor
+  },
   "& label": {
     color: p.customColor
   },
@@ -243,7 +246,7 @@ function MapComponent(props) {
         gap={"15px"}
         mb={"20px"}
         padding={"20px"}
-        className="bg-blue-700 text-white rounded-md"
+        className="bg-blue-800 text-white rounded-md items-center"
       >
         <StandaloneSearchBox
           onLoad={onSearchBoxLoad}
@@ -263,7 +266,7 @@ function MapComponent(props) {
         </StandaloneSearchBox>
         <FormControl sx={{ minWidth: "200px" }}>
           <InputLabel id="type-select-label" sx={{
-              color: "#d3d3d3",
+              color: "#fff",
               "&.Mui-focused": {
                 color: "#fff"
               }
@@ -290,7 +293,7 @@ function MapComponent(props) {
           </StyledSelectField>
         </FormControl>
         <FormControl sx={{ minWidth: "200px" }}>
-          <InputLabel id="type-select-label" sx={{
+          <InputLabel id="radius-select-label" sx={{
               color: "#fff",
               "&.Mui-focused": {
                 color: "#fff"
@@ -303,10 +306,9 @@ function MapComponent(props) {
             id="radius-select"
             value={radius.toString()}
             label="Radius"
-            sx={{ minWidth: "250px" }}
             onChange={(e) => setRadius(parseInt(e.target.value))}
           >
-            {[500, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000].map((mile) => {
+            {[500, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000, 5500, 6000, 6500, 7000].map((mile) => {
               return (
                 <MenuItem key={mile} value={mile}>
                   {mile} meters
@@ -317,20 +319,18 @@ function MapComponent(props) {
         </FormControl>
         <Button
           size="small"
-          disabled={tempSearchedPlace === null}
           onClick={performSearch}
           variant="contained"
           sx={{
             color: "#fff",
-            "&.Mui-focused": {
-              color: "#fff"
-            },
+            height: "30px",
+            fontSize: "12px"
           }}
         >
           Search
         </Button>
 
-        <Button size="small" onClick={reset} color="error">
+        <Button size="small" onClick={reset} sx={{ color: "white", fontSize: "12px" }}>
           Reset
         </Button>
       </Box>
@@ -341,7 +341,7 @@ function MapComponent(props) {
 
       {!loading && searchedPlace && markers.length === 0 && (
         <Box m={3} display={"flex"} justifyContent={"center"} gap={"10px"} alignItems={"center"}>
-          <Alert severity="error">Oops, we couldn't find any places that match your search criteria. Please try adjusting your search or explore nearby places.</Alert>
+          <Alert severity="error">Oops, we couldn't find any places that match your search criteria. Please try adjusting your search.</Alert>
         </Box>
       )}
       <GoogleMap
@@ -375,7 +375,6 @@ function MapComponent(props) {
         )}
 
         {markers.map((marker) => {
-          console.log(marker)
           return (
             <Marker
               position={{

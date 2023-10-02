@@ -19,8 +19,9 @@ const InfoWindowImage = styled(Image)`
 const Title = styled(Typography)`
   font-weight: bold;
   margin: 5px 0;
-  line-height: 23px;
+  line-height: 21px;
   color: #0C356A;
+  font-size: 18px;
 `;
 
 const Rating = styled(Typography)`

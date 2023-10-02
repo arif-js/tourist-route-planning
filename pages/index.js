@@ -13,19 +13,18 @@ export default function Home() {
 
       <main className='relative h-screen'>
         <Box className="container mx-auto flex gap-2 py-3">
-          <h6 className='text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-600'>Tourist Route Planning</h6>
+          <h6 className='text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r text-blue-800'>Tourist Route Planning</h6>
         </Box>
-        <Box className="w-100 h-[400px]">
-          <Image
+        <Box className="w-100 h-[450px] relative before:absolute before:left-0 before:right-0 before:top-0 before:z-10 before:h-full before:w-full before:bg-gray-500 before:opacity-30">
+          <img
             src={"/banner.jpg"}
             width={0}
             height={0}
-            sizes="100vw"
             style={{ width: '100%', height: '100%' }}
             className='object-cover'
           />
         </Box>
-        <Box className="-mt-8 absolute container left-1/2 -translate-x-1/2 -translate-y-1/5 px-10">
+        <Box className="-mt-10 absolute container left-1/2 -translate-x-1/2 -translate-y-1/5 px-10 z-50">
           <MapComponent />
 
           <Box className="flex flex-wrap items-center md:justify-between justify-center relative pt-3 pb-3 mt-10">
