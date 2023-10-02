@@ -1,3 +1,7 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 html,
 body {
   padding: 0;
@@ -16,25 +20,12 @@ a {
 img {
   max-width: 100%;
   height: auto;
+  overflow-x: hidden;
 }
 
 .main {
   padding: 30px;
   height: 100vh;
-}
-
-.header {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 14px;
-}
-
-.pageTitle {
-  font-size: 2rem;
-  font-weight: 500;
-  color: #279EFF;
 }
 
 button.gm-ui-hover-effect {

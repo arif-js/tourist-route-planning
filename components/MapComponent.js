@@ -13,10 +13,11 @@ import Select from "@mui/material/Select";
 import InputLabel from "@mui/material/InputLabel";
 import MarkerInfoWindow from "./MarkerInfoWindow";
 import { placeTypes } from "../config/placeTypes";
+import styled from "styled-components";
 
 const containerStyle = {
   width: "100%",
-  height: "700px",
+  height: "450px",
 };
 
 const mapCenter = {
@@ -24,6 +25,67 @@ const mapCenter = {
   lng: 8.2245,
 };
 const mapZoom = 4;
+
+
+const StyledTextField = styled(TextField, {
+  shouldForwardProp: (props) => props !== "customColor"
+})((p) => ({
+  input: {
+    color: p.customColor,
+  },
+  "& .MuiOutlinedInput-root::placeholder": {
+    color: p.customColor
+  },
+  "& .MuiOutlinedInput-root": {
+    borderColor: p.customColor,
+    fieldset: { borderColor: p.customColor, color: p.customColor }, 
+    minWidth: "250px", 
+    "&.Mui-focused fieldset": {
+      borderColor: p.customColor
+    },
+    "& fieldset": {
+      borderColor: p.customColor,
+    },
+    "&:hover fieldset": {
+      borderColor: p.customColor,
+    },
+    "&.Mui-focused fieldset": {
+      borderColor: p.customColor,
+    },
+  },
+  "& label": {
+    color: p.customColor
+  },
+  "& label.Mui-focused": {
+    color: p.customColor
+  },
+}));
+
+const StyledSelectField = styled(Select, {
+  shouldForwardProp: (props) => props !== "customColor"
+})((p) => ({
+  "& .MuiSelect-outlined": {
+    borderColor: p.customColor,
+    color: p.customColor,
+    fieldset: { borderColor: p.customColor, color: p.customColor, }, 
+    minWidth: "250px", 
+  },
+  '.MuiOutlinedInput-notchedOutline': {
+    borderColor: p.customColor,
+  },
+  '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+    borderColor: p.customColor,
+  },
+  '&:hover .MuiOutlinedInput-notchedOutline': {
+    borderColor: p.customColor,
+  },
+  "& label": {
+    color: p.customColor
+  },
+  "& label.Mui-focused": {
+    color: p.customColor
+  },
+}));
 
 function MapComponent(props) {
   const [map, setMap] = React.useState(null);
@@ -33,7 +95,7 @@ function MapComponent(props) {
   const [showSearchedPlaceInfoWindow, setShowSearchedPlaceInfoWindow] =
     useState(false);
 
-  const [radius, setRadius] = React.useState(400);
+  const [radius, setRadius] = React.useState(500);
   const [selectedPlace, setSelectedPlace] = React.useState({
     title: 'Museums',
     type: 'museum',
@@ -180,35 +242,39 @@ function MapComponent(props) {
         flexWrap={"wrap"}
         gap={"15px"}
         mb={"20px"}
-        border={"1px solid #ddd"}
-        borderRadius={"5px"}
-        padding={"10px"}
+        padding={"20px"}
+        className="bg-blue-700 text-white rounded-md"
       >
         <StandaloneSearchBox
           onLoad={onSearchBoxLoad}
           onPlacesChanged={onPlacesChanged}
         >
-          <TextField
+          <StyledTextField
+            customColor="white"
             size="small"
             id="outlined-basic"
             label="Search Place"
             variant="outlined"
             type="text"
-            placeholder="Place"
+            placeholder="Search Place"
             value={text}
-            sx={{ minWidth: "250px" }}
             onChange={(e) => setText(e.target.value)}
           />
         </StandaloneSearchBox>
         <FormControl sx={{ minWidth: "200px" }}>
-          <InputLabel id="type-select-label">Type</InputLabel>
-          <Select
+          <InputLabel id="type-select-label" sx={{
+              color: "#d3d3d3",
+              "&.Mui-focused": {
+                color: "#fff"
+              }
+          }}>Type</InputLabel>
+          <StyledSelectField
+            customColor="white"
             size="small"
             labelId="type-select-label"
             id="type-select"
             value={selectedPlace.title}
             label="Type"
-            sx={{ minWidth: "250px" }}
             onChange={(e) => {
               const foundPlace = placeTypes.find(p => p.title === e.target.value);
               setSelectedPlace(foundPlace);
@@ -221,11 +287,17 @@ function MapComponent(props) {
                 </MenuItem>
               );
             })}
-          </Select>
+          </StyledSelectField>
         </FormControl>
         <FormControl sx={{ minWidth: "200px" }}>
-          <InputLabel id="radius-select-label">Radius</InputLabel>
-          <Select
+          <InputLabel id="type-select-label" sx={{
+              color: "#fff",
+              "&.Mui-focused": {
+                color: "#fff"
+              }
+          }}>Type</InputLabel>          
+          <StyledSelectField
+            customColor="white"
             size="small"
             labelId="radius-select-label"
             id="radius-select"
@@ -234,20 +306,26 @@ function MapComponent(props) {
             sx={{ minWidth: "250px" }}
             onChange={(e) => setRadius(parseInt(e.target.value))}
           >
-            {[400, 800, 1200, 1600, 2000, 2400, 2800].map((mile) => {
+            {[500, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000].map((mile) => {
               return (
                 <MenuItem key={mile} value={mile}>
                   {mile} meters
                 </MenuItem>
               );
             })}
-          </Select>
+          </StyledSelectField>
         </FormControl>
         <Button
           size="small"
           disabled={tempSearchedPlace === null}
           onClick={performSearch}
           variant="contained"
+          sx={{
+            color: "#fff",
+            "&.Mui-focused": {
+              color: "#fff"
+            },
+          }}
         >
           Search
         </Button>
