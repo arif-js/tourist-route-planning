@@ -13,7 +13,7 @@ export default function Home() {
 
       <main className='relative h-screen'>
         <Box className="container mx-auto flex gap-2 py-3">
-          <h6 className='text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r text-blue-800'>Tourist Route Planning</h6>
+          <h6 className='text-xl font-bold text-blue-800'>Tourist Route Planning</h6>
         </Box>
         <Box className="w-100 h-[450px] relative before:absolute before:left-0 before:right-0 before:top-0 before:z-10 before:h-full before:w-full before:bg-gray-500 before:opacity-30">
           <img
@@ -30,8 +30,8 @@ export default function Home() {
           <Box className="flex flex-wrap items-center md:justify-between justify-center relative pt-3 pb-3 mt-10">
             <div className="w-full md:w-4/12 px-4 mx-auto text-center">
               <div className="text-sm font-semibold py-1">
-                Copyright © <span id="get-current-year">2023</span><a href="" className="text-blueGray-500 hover:text-gray-800" target="_blank"> {" "}
-                </a><a href="" className="text-blueGray-500 hover:text-blueGray-800" target="_blank">Tourist Routing Planning</a>.
+                Copyright © <span id="get-current-year">2023</span><a href="" className="text-blue-500 hover:text-gray-800" target="_blank"> {" "}
+                </a><a href="" className="text-blue-800 hover:text-blue-800" target="_blank">Tourist Routing Planning</a>.
               </div>
             </div>
           </Box>

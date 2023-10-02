@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import {
   GoogleMap,
   useJsApiLoader,
@@ -6,7 +6,7 @@ import {
   Marker,
   StandaloneSearchBox,
 } from "@react-google-maps/api";
-import { Alert, Box, Button, CircularProgress, TextField } from "@mui/material";
+import { Alert, Box, Button, CircularProgress, IconButton, TextField } from "@mui/material";
 import MenuItem from "@mui/material/MenuItem";
 import FormControl from "@mui/material/FormControl";
 import Select from "@mui/material/Select";
@@ -14,6 +14,7 @@ import InputLabel from "@mui/material/InputLabel";
 import MarkerInfoWindow from "./MarkerInfoWindow";
 import { placeTypes } from "../config/placeTypes";
 import styled from "styled-components";
+import CloseIcon from '@mui/icons-material/Close';
 
 const containerStyle = {
   width: "100%",
@@ -259,7 +260,7 @@ function MapComponent(props) {
             label="Search Place"
             variant="outlined"
             type="text"
-            placeholder="Search Place"
+            placeholder="Type Here to search"
             value={text}
             onChange={(e) => setText(e.target.value)}
           />
@@ -320,11 +321,15 @@ function MapComponent(props) {
         <Button
           size="small"
           onClick={performSearch}
+          disabled={text.length === 0}
           variant="contained"
           sx={{
             color: "#fff",
             height: "30px",
-            fontSize: "12px"
+            fontSize: "12px",
+            "& disabled": {
+              color: "#fff"
+            }
           }}
         >
           Search
@@ -342,6 +347,11 @@ function MapComponent(props) {
       {!loading && searchedPlace && markers.length === 0 && (
         <Box m={3} display={"flex"} justifyContent={"center"} gap={"10px"} alignItems={"center"}>
           <Alert severity="error">Oops, we couldn't find any places that match your search criteria. Please try adjusting your search.</Alert>
+        </Box>
+      )}
+      {!loading && searchedPlace && markers.length > 0 && (
+        <Box m={3} display={"flex"} justifyContent={"center"} gap={"10px"} alignItems={"center"}>
+          <Alert severity="info"><b>Note:</b> Places are fetched based on Google Map locations history.</Alert>
         </Box>
       )}
       <GoogleMap
@@ -363,11 +373,11 @@ function MapComponent(props) {
             {showSearchedPlaceInfoWindow && (
               <InfoWindow
                 position={searchedPlace}
-                onCloseClick={() => onSearchedPlaceInfoWindowClose()}
               >
                 <div>
-                    <i>Your Searched Place: </i> 
+                    <i>Your Searched Place: </i> {" "}
                     <b sx={{ display: "block", margin: "5px 0" }}>{text}</b>
+                    <IconButton onClick={onSearchedPlaceInfoWindowClose}><CloseIcon /></IconButton>
                 </div>
               </InfoWindow>
             )}
