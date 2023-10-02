@@ -12,7 +12,7 @@ export default function Home() {
       </Head>
 
       <main className='relative h-screen'>
-        <Box className="container mx-auto flex gap-2 py-3">
+        <Box className="container mx-auto flex gap-2 py-3 justify-center sm:justify-start">
           <h6 className='text-xl font-bold text-blue-800'>Tourist Route Planning</h6>
         </Box>
         <Box className="w-100 h-[450px] relative before:absolute before:left-0 before:right-0 before:top-0 before:z-10 before:h-full before:w-full before:bg-gray-500 before:opacity-30">
