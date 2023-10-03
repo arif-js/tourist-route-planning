@@ -231,7 +231,7 @@ function MapComponent(props) {
     setMarkers([]);
     setShowInfoWindow([]);
     setText("");
-    setRadius(100);
+    setRadius(500);
     setSearchedPlace(null);
     setTempSearchedPlace(null);
     map.setCenter(new google.maps.LatLng(mapCenter));
@@ -341,7 +341,10 @@ function MapComponent(props) {
       </Box>
 
       {loading && <Box m={3} display={"flex"} justifyContent={"center"} gap={"10px"} alignItems={"center"}>
-        <i>Searching for places...</i><CircularProgress size={30} /> 
+        <i>Searching for 
+          {" "}<b className="text-blue-800">{selectedPlace.title}</b> around 
+          {" "}<b className="text-blue-800">{text}</b> within 
+          {" "}<b className="text-blue-800">{radius}</b> meters...</i><CircularProgress size={30} /> 
         </Box>}
 
       {!loading && searchedPlace && markers.length === 0 && (
@@ -351,7 +354,7 @@ function MapComponent(props) {
       )}
       {!loading && searchedPlace && markers.length > 0 && (
         <Box m={3} display={"flex"} justifyContent={"center"} gap={"10px"} alignItems={"center"}>
-          <Alert severity="info"><b>Note:</b> Places are fetched based on Google Map locations history.</Alert>
+          <Alert severity="info"><b>Note:</b> {selectedPlace.title} are fetched based on Google Map location details.</Alert>
         </Box>
       )}
       <GoogleMap
