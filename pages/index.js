@@ -31,7 +31,7 @@ export default function Home() {
             <div className="w-full md:w-4/12 px-4 mx-auto text-center">
               <div className="text-sm font-semibold py-1">
                 Copyright © <span id="get-current-year">2023</span><a href="" className="text-blue-500 hover:text-gray-800" target="_blank"> {" "}
-                </a><a href="" className="text-blue-800 hover:text-blue-800" target="_blank">Tourist Routing Planning</a>.
+                </a><a href="" className="text-blue-800 hover:text-blue-800" target="_blank">Tourist Route Planning</a>.
               </div>
             </div>
           </Box>
