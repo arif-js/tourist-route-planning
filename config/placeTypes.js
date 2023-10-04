@@ -7,7 +7,7 @@ export const placeTypes = [
   },
   {
     title: 'Parks',
-    type: 'amusement_park',
+    type: 'park',
     searchKey: 'park',
     suitability: 'both',
   },
