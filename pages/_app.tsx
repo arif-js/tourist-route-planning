@@ -1,15 +1,16 @@
 import { Roboto } from 'next/font/google'
+import { AppProps } from 'next/app'; // Import AppProps from 'next/app'
 
 import "../styles/globals.css"
 
 const roboto = Roboto({
-    weight: ['400', '500', '700'],
-    style: ['normal', 'italic'],
-    subsets: ['latin'],
-    display: 'swap',
+  weight: ['400', '500', '700'],
+  style: ['normal', 'italic'],
+  subsets: ['latin'],
+  display: 'swap',
 })
 
-export default function MyApp({ Component, pageProps }) {
+function MyApp({ Component, pageProps }: AppProps) { // Use AppProps from 'next/app'
   return (
     <>
       <style jsx global>{`
@@ -21,3 +22,5 @@ export default function MyApp({ Component, pageProps }) {
     </>
   )
 }
+
+export default MyApp;

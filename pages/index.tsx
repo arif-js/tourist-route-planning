@@ -1,7 +1,6 @@
 import Head from 'next/head';
 import MapComponent from '../components/MapComponent';
 import { Box } from '@mui/material';
-import Image from 'next/image'
 
 export default function Home() {
   return (
