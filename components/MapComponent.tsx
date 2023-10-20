@@ -5,6 +5,7 @@ import {
   InfoWindow,
   Marker,
   DirectionsRenderer,
+  Polyline,
 } from "@react-google-maps/api";
 import { Alert, Box, CircularProgress, IconButton } from "@mui/material";
 
@@ -12,7 +13,7 @@ import MarkerInfoWindow from "./MarkerInfoWindow";
 import CloseIcon from '@mui/icons-material/Close';
 import AddRoadIcon from '@mui/icons-material/AddRoad';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
-import { drawCircle, findingRouteAndDistance } from "../utils";
+import { drawCircle, findDistance, findingRouteAndDistance } from "../utils";
 import { GoogleMapsLoader, MarkerInfo, PlaceType } from "../interfaces";
 import { SearchBox } from "./SearchBox";
 import EastIcon from '@mui/icons-material/East';
@@ -55,8 +56,10 @@ function MapComponent(props) {
   const [tempFromPlace, setTempFromPlace] = React.useState<google.maps.LatLngLiteral | null>(null);
 
   const [loading, setLoading] = useState<boolean>(false);
-  const [directions, setDirections] = useState<any>([]);
+  const [directions, setDirections] = useState<any>(null);
   const [destinationName, setDestinationName] = useState<string>('');
+  const [destinationCoordinate, setDestinationCoordinate] = useState<google.maps.LatLngLiteral | null>(null);
+  const [estimatedDistanceCalculation, setEstimatedDistanceCalculation] = useState<any>('Could not find the correct distance');
   const [sourceName, setSourceName] = useState<string>('');
 
   const { isLoaded }: GoogleMapsLoader = useJsApiLoader({
@@ -101,11 +104,14 @@ function MapComponent(props) {
       const totalPlacesFound = 0;
       const initialMarkers: MarkerInfo[] = [];
       fetchPlacesAndDetails(request, placesService, centerLocation, totalPlacesFound, initialMarkers, setMarkers);
-      setDestinationName(text);
       setSourceName(formPlaceText);
+      setDestinationName(text);
+      setDestinationCoordinate(location);
 
       findingRouteAndDistance(tempFromPlace, location, setDirections);
-      drawCircle(map, radius, location, setCircle);
+      const d = findDistance(tempFromPlace, location);
+      setEstimatedDistanceCalculation(d);
+      drawCircle(map, radius, location, setCircle, tempFromPlace);
     }
   }
 
@@ -174,7 +180,6 @@ function MapComponent(props) {
       map.setZoom(4);
     }
   };
-
   return isLoaded ? (
     <>
       <SearchBox
@@ -200,7 +205,7 @@ function MapComponent(props) {
           {" "}<b className="text-blue-800">{radius}</b> meters...</i><CircularProgress size={30} /> 
         </Box>}
 
-      {Object.keys(directions).length > 0 && !loading && (
+      {directions !== null && !loading && (
         <Box m={3} display={'flex'} gap={'5px'} flexDirection={'column'}>
           <div className="flex gap-2">
             <p className="flex gap-1 items-center"><Image src={'/start-icon.png'} width={20} height={20} alt="start-icon" /> {sourceName}</p> 
@@ -209,6 +214,18 @@ function MapComponent(props) {
           </div>
           <p><AddRoadIcon color="primary" fontSize="small" />  Estimated Distance: {directions?.routes[0]?.legs[0]?.distance?.text}</p>
           <p><AccessTimeIcon color="primary" fontSize="small" /> Estimated Travel Time: {directions?.routes[0]?.legs[0]?.duration?.text}</p>
+        </Box>
+      )}
+
+      {directions === null && !loading && fromPlace && searchedPlace && (
+        <Box m={3} display={'flex'} gap={'5px'} flexDirection={'column'}>
+          <div className="flex gap-2">
+            <p className="flex gap-1 items-center"><Image src={'/start-icon.png'} width={20} height={20} alt="start-icon" /> {sourceName}</p> 
+            <EastIcon /> 
+            <p className="flex gap-1 items-center"><Image src={'/center-icon.png'} width={20} height={20} alt="start-icon" /> {destinationName}</p> 
+          </div>
+          <p><AddRoadIcon color="primary" fontSize="small" />  Estimated Distance: {Number(estimatedDistanceCalculation).toFixed(2)} km </p>
+          <p><AccessTimeIcon color="primary" fontSize="small" /> Estimated Travel Time: </p>
         </Box>
       )}
       <GoogleMap
@@ -285,14 +302,14 @@ function MapComponent(props) {
             >
               {showInfoWindow[marker.place_id] && (
                 <InfoWindow
-                  position={{
-                    lat: marker.geometry.location.lat(),
-                    lng: marker.geometry.location.lng(),
-                  }}
+                  position={markerPosition}
                 >
                   <MarkerInfoWindow findDirection={() => {
                     setDestinationName(marker.name);
+                    setDestinationCoordinate(markerPosition);
                     findingRouteAndDistance(fromPlace, markerPosition, setDirections)
+                    const d = findDistance(tempFromPlace, markerPosition);
+                    setEstimatedDistanceCalculation(d);
                   }} marker={marker} closeWindow={() => setShowInfoWindow({})} />
                 </InfoWindow>
               )}
@@ -306,6 +323,16 @@ function MapComponent(props) {
             options={{ suppressMarkers: true }}
           />
         )}
+
+        {directions === null && fromPlace && destinationCoordinate && <Polyline
+          path = {[{ lat: fromPlace.lat, lng: fromPlace.lng },{ lat: destinationCoordinate.lat, lng: destinationCoordinate.lng }]}
+          options={{
+              geodesic: true,
+              strokeColor: '#5f9ae7',
+              strokeOpacity: 0.8,
+              strokeWeight: 2
+          }}
+        />}
       </GoogleMap>
       {!loading && searchedPlace && markers.length === 0 && (
         <Box m={3} display={"flex"} justifyContent={"center"} gap={"10px"} alignItems={"center"}>
